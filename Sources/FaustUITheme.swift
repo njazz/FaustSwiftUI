@@ -7,67 +7,73 @@
 
 import SwiftUI
 
-extension Color {
-    func inverted() -> Color {
-        let ciColor = CIColor(color: NSColor(self))
-        
-        // Invert RGB values
-        let invertedRed = 1.0 - ciColor!.red
-        let invertedGreen = 1.0 - ciColor!.green
-        let invertedBlue = 1.0 - ciColor!.blue
-        
-        return Color(
-            red: invertedRed,
-            green: invertedGreen,
-            blue: invertedBlue
-        )
-    }
+/// Every property has a default, so a theme only needs to define what it changes.
+/// CLASSIC: `FaustClassicTheme` adds the sizes of the classic look.
+public protocol FaustWidgetTheme: FaustClassicTheme {
+    var accentColor: Color { get }
+    var trackColor: Color { get }
+    var meterColor: Color { get }
+    var numboxTextColor: Color { get }
+    var numboxBackgroundColor: Color { get }
+    var groupBackgroundColor: Color { get }
+    var groupBorderColor: Color { get }
+
+    var cornerRadius: CGFloat { get }
 }
 
-public protocol FaustWidgetTheme {
+public extension FaustWidgetTheme {
+    var accentColor: Color { Color.accentColor }
+    var trackColor: Color { Color.gray.opacity(0.3) }
+    var meterColor: Color { Color.green }
+    var numboxTextColor: Color { Color.primary }
+    var numboxBackgroundColor: Color { Color.gray.opacity(0.25) }
+    var groupBackgroundColor: Color { Color.gray.opacity(0.1) }
+    var groupBorderColor: Color { Color.gray.opacity(0.35) }
 
-    var accentColor : Color { get }
-    var numboxTextColor : Color { get }
-    var numboxBackgroundColor : Color { get }
-    
-    var cornerRadius: CGFloat { get }
-    
-    /// used in label and number boxes
-    var font : Font { get }
-    
-    /// label & numbox size. widget size is usually 1..2 x labelSize
-    var labelSize: CGFloat { get }
-    
-    /// size of the slider component in hslider/vslider
-    /// add elementWidth to get full width for hslider or elementWidth\*  to get height for vslider
-    var sliderSize: CGFloat { get }
-    
-    var padding: CGFloat { get }
-    var groupSpacing: CGFloat { get }
+    var cornerRadius: CGFloat { 4 }
 }
 
 public class DefaultTheme: FaustWidgetTheme {
+    public init() {}
 
     public var accentColor: Color = .accentColor
-    public var numboxTextColor: Color = .white
-    public var numboxBackgroundColor: Color = .gray
-    
-    public var cornerRadius: CGFloat = 5
-    public var font: Font = .title
-    
-    public var labelSize: CGFloat = 25
-    public var sliderSize: CGFloat = 200
-    
-    public var padding: CGFloat = 5
-    public var groupSpacing: CGFloat = 3
+    public var trackColor: Color = .gray.opacity(0.3)
+    public var meterColor: Color = .green
+    public var numboxTextColor: Color = .primary
+    public var numboxBackgroundColor: Color = .gray.opacity(0.25)
+    public var groupBackgroundColor: Color = .gray.opacity(0.1)
+    public var groupBorderColor: Color = .gray.opacity(0.35)
+
+    public var cornerRadius: CGFloat = 4
 }
 
-class FaustThemeManager: ObservableObject {
-    @Published var theme: DefaultTheme = DefaultTheme()
-
-    func switchTheme(to newTheme: DefaultTheme) {
-        theme = newTheme
+public extension View {
+    /// Theme of all `FaustUIView`s inside this view
+    func faustTheme(_ theme: FaustWidgetTheme) -> some View {
+        environment(\.faustCustomTheme, theme)
     }
 }
 
+// MARK: - Environment
 
+private struct FaustCustomThemeKey: EnvironmentKey {
+    static let defaultValue: FaustWidgetTheme? = nil
+}
+
+private struct FaustActiveThemeKey: EnvironmentKey {
+    static let defaultValue: FaustWidgetTheme = DefaultTheme()
+}
+
+extension EnvironmentValues {
+    /// Set by the app; nil means the default theme of the look
+    var faustCustomTheme: FaustWidgetTheme? {
+        get { self[FaustCustomThemeKey.self] }
+        set { self[FaustCustomThemeKey.self] = newValue }
+    }
+
+    /// Read by the widgets
+    var faustActiveTheme: FaustWidgetTheme {
+        get { self[FaustActiveThemeKey.self] }
+        set { self[FaustActiveThemeKey.self] = newValue }
+    }
+}

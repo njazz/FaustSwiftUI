@@ -22,12 +22,14 @@ let package = Package(
             name: "FaustSwiftUI",
             dependencies: [],
             path: "Sources/",
+            exclude: ["Classic/README.md"],
             resources: []
         ),
         .testTarget(
             name: "FaustUIWrapperTests",
             dependencies: ["FaustSwiftUI"],
-            path: "Tests/"
+            path: "Tests/",
+            exclude: ["uitester.dsp", "uitester.dsp.json"]
         )
     ]
 )

@@ -1,0 +1,16 @@
+name: Build and test
+
+on:
+  push:
+    branches: [ "main", "dev", "dev-2" ]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: macOS build and tests
+        run: swift test
+      - name: iOS build
+        run: xcodebuild build -scheme FaustSwiftUI -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
